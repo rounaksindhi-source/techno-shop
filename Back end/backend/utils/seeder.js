@@ -12,6 +12,7 @@ const mongoose = require("mongoose");
 
 const connectDB = require("../config/db");
 const Product = require("../models/Product");
+const User = require("../models/User");
 
 dotenv.config({ path: path.join(__dirname, "../.env") });
 
@@ -28,7 +29,22 @@ const importData = async () => {
   try {
     await Product.deleteMany();
     const created = await Product.insertMany(seedProducts);
-    console.log(`\n${created.length} products seeded successfully.\n`);
+    console.log(`\n${created.length} products seeded successfully.`);
+
+    // Create admin user if not exists
+    const adminExists = await User.findOne({ role: "admin" });
+    if (!adminExists) {
+      const admin = await User.create({
+        name: "Admin User",
+        email: "admin@technoshop.com",
+        password: "admin123",
+        role: "admin",
+      });
+      console.log(`Admin user created: ${admin.email} (password: admin123)`);
+    } else {
+      console.log("Admin user already exists.");
+    }
+    console.log("");
   } catch (err) {
     console.error(`Seeder error: ${err.message}`);
     process.exitCode = 1;
